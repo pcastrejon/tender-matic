@@ -197,6 +197,8 @@ def render_markdown(
         lines.append("No extraction or analysis warnings were recorded.")
     lines.append("")
 
+    # RAG-13: Reattach source paths only in the company-local draft, after model
+    # processing. Rendering is deterministic; it makes no additional Claude call.
     lines.extend(["## Local Source References", ""])
     for source_id in sorted(used_tender_ids):
         reference = requirement_analysis.source_references[source_id]

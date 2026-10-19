@@ -1,5 +1,10 @@
 # Ingestion and Retrieval Design
 
+For a code-level description of the implemented RAG path, including both Mermaid
+diagrams, ranking formulas, Claude payloads, and linked Python comments, see
+[RAG Software Design and Implementation](../docs/rag-software-design-and-implementation.md).
+The sections below retain the design goals and phase-specific contracts.
+
 ## MVP Sources
 
 1. **Historical delivered proposals:** the only approved source of solution-capability evidence.

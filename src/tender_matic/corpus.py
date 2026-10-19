@@ -25,7 +25,7 @@ class TextEmbedder(Protocol):
 
 
 class FastEmbedTextEmbedder:
-    """Generate local multilingual E5 embeddings with fastembed."""
+    """Generate local multilingual MiniLM embeddings with fastembed by default."""
 
     def __init__(self, model_name: str = DEFAULT_EMBEDDING_MODEL) -> None:
         try:
@@ -68,6 +68,8 @@ class IndexSummary:
 class EvidenceMatch:
     """Local retrieval result; deliberately excludes source paths and client metadata."""
 
+    # RAG-02: An opaque ID hides provenance, not identifiers inside raw passage text.
+    # The matching privacy gate must review text before it becomes Claude context.
     evidence_id: str
     text: str
     score: float
@@ -154,6 +156,8 @@ class CorpusIndex:
         return f"{embedder_type.__module__}.{embedder_type.__qualname__}"
 
     def _ensure_model_identity(self) -> None:
+        # RAG-03: Query and stored vectors must share an embedding space.
+        # A model change requires a separate index or explicit corpus re-embedding.
         row = self._connection.execute(
             "SELECT value FROM corpus_metadata WHERE key = 'embedding_model'"
         ).fetchone()
@@ -246,6 +250,8 @@ class CorpusIndex:
                 raise CorpusIndexError("Normalized passage is missing required fields")
             normalized_passages.append((passage_id, text, source_location))
 
+        # RAG-04: Index raw text locally for retrieval; redact only selected outbound
+        # excerpts later. SQLite text, vectors, and citation metadata stay restricted.
         vectors = self._embedder.embed_passages([item[1] for item in normalized_passages])
         if len(vectors) != len(normalized_passages):
             raise CorpusIndexError("Embedding provider returned an unexpected vector count")
@@ -359,6 +365,8 @@ class CorpusIndex:
             proposal_date_to=proposal_date_to,
         )
 
+        # RAG-05: OR terms favor lexical recall; semantic candidates are an exhaustive
+        # local scan, not ANN search. Both branches share the same metadata filters.
         terms = _TOKEN_PATTERN.findall(query)
         if not terms:
             raise ValueError("Search query contains no searchable terms")
@@ -393,6 +401,8 @@ class CorpusIndex:
             :candidate_limit
         ]
 
+        # RAG-06: Fuse rank positions, not incomparable BM25/cosine magnitudes.
+        # The resulting score is relevance only, never confidence or source authority.
         combined: dict[str, tuple[str, float]] = {}
         for rank, row in enumerate(lexical_rows, start=1):
             score = lexical_weight / (rrf_constant + rank)

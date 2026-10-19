@@ -24,6 +24,13 @@ This log records current decisions and unresolved choices. Implementation detail
 
 **Status:** Accepted for the prototype. **Decision:** Use local RAG for historical proposals and a local Python runner that calls the Claude Messages API. The runner validates API `tool_use` requests and executes only allowlisted local operations. MCP is not required. **Rationale:** The prototype will use the Claude API; API tool use lets the application retain control of local tool execution. A prompt alone cannot access local files. **Consequence:** Tool results visible to Claude must pass the privacy gate. A live API smoke test needs an approved model identifier and locally configured API key.
 
+**Implementation qualification (2026-10-19):** Local hybrid RAG and a text-only
+Messages API adapter are implemented. `LocalRehearsal` explicitly orchestrates
+retrieval and reviewed model context; the live API `tool_use`/`tool_result` loop
+remains unimplemented, separate from the phase 0 simulation. This is a status
+clarification, not a new tool-access approval. See
+[RAG Software Design and Implementation](../docs/rag-software-design-and-implementation.md).
+
 ### D-006: Use an orchestrated, human-reviewed workflow
 
 **Status:** Proposed baseline. **Decision:** Use explicit workflow stages, output validation, and human approval rather than autonomous multi-agent execution. **Rationale:** Evidence and privacy constraints require control and traceability; multi-agent complexity has no demonstrated MVP benefit. **Consequence:** Build review controls; do not autonomously approve or submit tender responses.
@@ -64,7 +71,11 @@ Define who determines whether historical capabilities remain applicable and how 
 
 ### O-007: Concrete stack and operating targets
 
-Choose libraries, hosting, performance targets, and budgets after environment, corpus, and security constraints are known.
+The prototype baseline uses Python, SQLite FTS5, local fastembed/MiniLM vectors,
+and a standard-library Claude Messages transport, as documented in
+[RAG Software Design and Implementation](../docs/rag-software-design-and-implementation.md).
+Production library/model pinning, hosting, performance targets, and budgets
+remain open pending environment, corpus, and security constraints.
 
 ### O-008: Claude model identifier and API configuration
 

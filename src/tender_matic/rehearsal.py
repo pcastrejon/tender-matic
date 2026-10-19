@@ -147,6 +147,8 @@ class LocalRehearsal:
             self._excerpt_reviewer,
         ).analyze(excerpts, extraction_warnings=extraction_warnings)
 
+        # RAG-11: Python, not Claude, retrieves once per extracted requirement.
+        # Resolve citations locally; EvidenceMatcher reviews text before API use.
         evidence_by_requirement = {}
         evidence_sources = {}
         for requirement in requirement_analysis.requirements:
@@ -226,6 +228,8 @@ class LocalRehearsal:
 
 
 def _tender_excerpts(ingestion: IngestionResult) -> tuple[TenderExcerpt, ...]:
+    # RAG-12: Synthetic replay selects every extracted passage, including partial
+    # documents with warnings. It is not a production minimization/budget policy.
     excerpts = [
         TenderExcerpt(
             document_id=document.document_id,

@@ -83,6 +83,8 @@ def _normalize_text(text: str) -> str:
 
 
 def _passage(document_id: str, text: str, location: str) -> NormalizedPassage | None:
+    # RAG-01: Retrieval units follow parser locations, not embedding-token windows.
+    # Keep provenance here; long pages can exceed the embedding model's context.
     normalized = _normalize_text(text)
     if not normalized:
         return None

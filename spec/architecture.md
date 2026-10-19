@@ -2,6 +2,12 @@
 
 ## Approach
 
+This document describes the target prompt/tool architecture. The current
+implementation instead connects explicit Python stages through `LocalRehearsal`
+and uses a text-only Claude Messages adapter; the live API tool loop is not
+implemented. See [RAG Software Design and Implementation](../docs/rag-software-design-and-implementation.md)
+for diagrams of the implemented service path and its validation limits.
+
 Use a prompt-triggered agent host connected to narrowly scoped local tools. The local tool service handles deterministic workflow steps: workspace selection, parsing, retrieval, de-identification, output validation, source linking, and Markdown writing. Claude performs language-intensive analysis over bounded inputs. BID staff supervise runs in person.
 
 This is preferable to autonomous multi-agent execution for the MVP: the evidence and privacy constraints call for explicit control points, traceability, and inspectable failures. Components can be separated later if scale or ownership boundaries require it.
@@ -62,4 +68,4 @@ flowchart LR
 
 ## Trade-offs
 
-Local parsing and indexing reduce outbound data but create internal operational responsibilities. Prompt-triggered MCP tools are convenient for accompanied operation but add a host/runtime dependency and must be narrowly scoped. A staged workflow is less autonomous than multi-agent execution but easier to audit. De-identification enables Claude use but requires ongoing testing and a fail-closed path. Hybrid retrieval improves discovery but does not replace evidence review.
+Local parsing and indexing reduce outbound data but create internal operational responsibilities. A prompt-triggered API tool runner adds runtime and allowlist responsibilities; MCP is not required. A staged workflow is less autonomous than multi-agent execution but easier to audit. De-identification enables Claude use but requires ongoing testing and a fail-closed path. Hybrid retrieval improves discovery but does not replace evidence review.

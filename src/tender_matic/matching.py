@@ -217,6 +217,8 @@ class EvidenceMatcher:
                 (validated_evidence_sources[evidence_id],),
             )
 
+        # RAG-09: Augment Claude's context with reviewed candidates grouped by
+        # requirement. Omit scores, dates, and paths so rank is not source authority.
         user_content = json.dumps(
             {
                 "requirements": outbound_requirements,
@@ -259,6 +261,8 @@ class EvidenceMatcher:
                 "Model response contained a potential direct identifier and was blocked"
             )
 
+        # RAG-10: Valid JSON and known citations do not prove semantic support.
+        # A human must compare every assessment with its original local candidates.
         for assessment in assessments:
             review_context = AssessmentReviewContext(
                 requirement=requirement_by_id[assessment.requirement_id],

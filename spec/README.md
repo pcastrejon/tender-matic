@@ -8,6 +8,7 @@ These documents describe the proposed design, based on the source specification 
 - [Solution Design](solution-design.md): goals, scope, workflow, and expected outputs.
 - [Architecture](architecture.md): components, trust boundaries, and architecture diagram.
 - [Ingestion and Retrieval](ingestion-and-retrieval.md): source handling, indexing, and evidence retrieval.
+- [RAG Software Design and Implementation](../docs/rag-software-design-and-implementation.md): implemented retrieval and Claude request paths, high-level and detailed Mermaid diagrams, stack, tradeoffs, limitations, and linked Python comments.
 - [Privacy and Security](privacy-and-security.md): customer de-identification and Claude controls.
 - [Technology Options](technology-options.md): recommended technology categories and selection criteria.
 - [Design Decisions](design-decisions.md): accepted decisions, rationale, trade-offs, and open decisions.
@@ -29,6 +30,6 @@ These documents describe the proposed design, based on the source specification 
 
 The original [tender-matic.md](tender-matic.md) is retained as the source specification. These documents record subsequent clarifications. Its statement that all company know-how must remain local needs reconciliation with the clarified permission to send de-identified excerpts to Claude. The proposed boundary keeps source documents, customer identity, indexes, and identity mappings inside the company, while allowing narrowly scoped de-identified content to be processed by Claude.
 
-Specific providers, libraries, deployment topology, retention terms, and security approvals remain undecided.
+The prototype now has a concrete local retrieval stack and a Claude Messages API adapter; see the [RAG implementation document](../docs/rag-software-design-and-implementation.md). Approved live model selection, deployment topology, retention terms, and security approvals remain unresolved. The current connected workflow is a Python service validated with synthetic replay, not the proposed prompt-triggered API tool loop.
 
 The current prototype scope supersedes earlier references to a guided internal UI and formal in-product review workflow. Review is performed by the accompanying BID team. A prompt alone cannot access local files: the local runner must control tool execution and privacy checks. See the [implementation plan](prototype-implementation-plan.md) and [Design Decisions](design-decisions.md) for the Claude API direction and remaining configuration decisions.

@@ -162,6 +162,8 @@ class RequirementAnalyzer:
                 passage_id=excerpt.passage_id,
                 source_location=excerpt.source_location,
             )
+            # RAG-07: Claude gets an opaque handle plus reviewed text, while the
+            # original path/location remains in the local source_references map.
             model_sources.append({"source_id": source_id, "text": outbound.text})
 
         user_content = json.dumps({"sources": model_sources}, ensure_ascii=False)
@@ -243,6 +245,9 @@ class ClaudeMessagesAdapter:
         self._max_tokens = max_tokens
 
     def complete(self, system_prompt: str, user_content: str) -> str:
+        # RAG-08: This is a text-only Messages request, not a tool-use loop.
+        # Callers own retrieval and privacy approval; this transport cannot certify
+        # arbitrary strings as safe and sends neither the corpus nor local tools.
         body = json.dumps(
             {
                 "model": self.model,
